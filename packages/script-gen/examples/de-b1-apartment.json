@@ -1,0 +1,10 @@
+{
+  "language": "de",
+  "cefr": "B1",
+  "domain": "apartment",
+  "functions": ["explaining_problem", "making_appointment"],
+  "situationPrompt": "The heater in my apartment has not worked since yesterday evening. I want to reach my landlord.",
+  "mode": "monologue",
+  "addFriction": true,
+  "targetWordCount": 150
+}

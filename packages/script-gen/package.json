@@ -1,0 +1,37 @@
+{
+  "name": "@reelang/script-gen",
+  "version": "0.1.0",
+  "description": "Structured CEFR-aware script generation for comprehensible-input language videos.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./providers/openai": "./dist/providers/openai.js",
+    "./providers/anthropic": "./dist/providers/anthropic.js",
+    "./providers/mock": "./dist/providers/mock.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "live": "tsx scripts/run-live.ts"
+  },
+  "dependencies": {
+    "openai": "^4.65.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": "^0.27.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": { "optional": true }
+  }
+}

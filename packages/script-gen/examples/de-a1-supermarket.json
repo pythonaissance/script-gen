@@ -1,0 +1,10 @@
+{
+  "language": "de",
+  "cefr": "A1",
+  "domain": "supermarket",
+  "functions": ["buying", "paying_card"],
+  "situationPrompt": "I'm at the supermarket and I want to buy apples, milk, and bread.",
+  "mode": "monologue",
+  "addFriction": true,
+  "targetWordCount": 130
+}

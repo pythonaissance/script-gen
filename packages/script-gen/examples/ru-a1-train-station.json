@@ -1,0 +1,11 @@
+{
+  "language": "ru",
+  "cefr": "A1",
+  "domain": "public_transport",
+  "functions": ["buying", "asking_price"],
+  "situationPrompt": "I'm at the train station and I want to buy a ticket to another city.",
+  "domainLabel": "train station",
+  "mode": "monologue",
+  "addFriction": true,
+  "targetWordCount": 120
+}

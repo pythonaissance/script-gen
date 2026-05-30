@@ -1,0 +1,13 @@
+{
+  "name": "script-gen-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run -w @reelang/script-gen build",
+    "typecheck": "npm run -w @reelang/script-gen typecheck && npm run -w @reelang/script-gen-playground typecheck",
+    "test": "npm run -w @reelang/script-gen test",
+    "live": "npm run -w @reelang/script-gen live",
+    "play": "npm run -w @reelang/script-gen-playground dev"
+  }
+}

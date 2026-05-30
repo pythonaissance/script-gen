@@ -1,0 +1,10 @@
+{
+  "language": "en",
+  "cefr": "A2",
+  "domain": "doctor",
+  "functions": ["making_appointment", "asking_to_repeat"],
+  "situationPrompt": "I have a sore throat for three days and I call the clinic to make an appointment.",
+  "mode": "narrated_interaction",
+  "addFriction": true,
+  "targetWordCount": 140
+}

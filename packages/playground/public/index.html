@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>script-gen playground</title>
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --panel: #17171b;
+      --panel-2: #1d1d22;
+      --border: #2a2a31;
+      --ink: #ececf1;
+      --muted: #8b8b95;
+      --accent: #70d890;
+      --warn: #f5c451;
+      --error: #f57171;
+      --self: #ececf1;
+      --other: #9ec5ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    body { display: grid; grid-template-columns: 380px 1fr; gap: 0; }
+    header { grid-column: 1 / -1; padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+    header h1 { margin: 0; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+    header .sub { color: var(--muted); }
+    main { display: contents; }
+    .col { padding: 16px; overflow-y: auto; height: calc(100vh - 47px); }
+    .col.form { background: var(--panel); border-right: 1px solid var(--border); }
+    .col.result { background: var(--bg); }
+    label { display: block; margin: 10px 0 4px; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+    select, input, textarea, button {
+      width: 100%; background: var(--panel-2); color: var(--ink); border: 1px solid var(--border);
+      padding: 8px 10px; font: inherit; border-radius: 4px;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; max-height: 200px; overflow-y: auto; padding: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; }
+    .check { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .check input { width: auto; }
+    .check.disabled { color: var(--muted); }
+    .actions { margin-top: 14px; display: flex; gap: 8px; }
+    button.primary { background: var(--accent); color: #0e0e10; border: none; font-weight: 600; cursor: pointer; }
+    button.primary:hover { filter: brightness(1.08); }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .meta-line { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); margin-bottom: 8px; }
+    .meta-line b { color: var(--ink); font-weight: 500; }
+    .lines { list-style: none; padding: 0; margin: 0; }
+    .line { padding: 10px 12px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 32px 1fr; gap: 10px; }
+    .line .n { color: var(--muted); }
+    .line .text { color: var(--self); font-size: 16px; }
+    .line.other .text { color: var(--other); }
+    .line.other .text::before { content: "[other] "; color: var(--muted); }
+    .line .tr { color: var(--muted); font-size: 13px; }
+    .line .vis { color: var(--muted); font-size: 12px; font-style: italic; margin-top: 2px; }
+    .quality { margin-top: 16px; padding: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; }
+    .quality.passed { border-color: var(--accent); }
+    .quality.failed { border-color: var(--error); }
+    .quality h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .finding { font-size: 12px; padding: 3px 0; }
+    .finding.error { color: var(--error); }
+    .finding.warn { color: var(--warn); }
+    .finding.info { color: var(--muted); }
+    .vocab { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+    .vocab .chip { background: var(--panel-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 999px; font-size: 12px; }
+    .vocab .chip span { color: var(--muted); margin-left: 4px; }
+    .pending { color: var(--muted); padding: 20px; text-align: center; }
+    .error-box { color: var(--error); padding: 12px; background: rgba(245,113,113,0.1); border: 1px solid var(--error); border-radius: 4px; white-space: pre-wrap; }
+    .scenario { padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px; }
+    .scenario .setting { color: var(--accent); font-size: 14px; }
+    .scenario .goal, .scenario .friction { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .small { font-size: 11px; color: var(--muted); }
+    .copy-box { margin-top: 16px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); }
+    .copy-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    .copy-head h3 { margin: 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .copy-head .right { display: flex; gap: 6px; align-items: center; }
+    .copy-head select { width: auto; padding: 4px 8px; font-size: 12px; background: var(--panel-2); }
+    .copy-btn { width: auto; padding: 4px 12px; font-size: 12px; background: var(--panel-2); color: var(--ink); border: 1px solid var(--border); cursor: pointer; border-radius: 4px; }
+    .copy-btn:hover { background: var(--border); }
+    .copy-btn.ok { background: var(--accent); color: #0e0e10; border-color: var(--accent); }
+    .copy-box textarea { background: var(--bg); border: 0; border-radius: 0 0 4px 4px; padding: 12px; min-height: 180px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); width: 100%; resize: vertical; outline: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>script-gen</h1>
+    <span class="sub">comprehensible-input script playground</span>
+  </header>
+
+  <section class="col form">
+    <label for="language">Language</label>
+    <select id="language">
+      <option value="de">German (de)</option>
+      <option value="en">English (en)</option>
+      <option value="ru">Russian (ru)</option>
+      <option value="es">Spanish (es)</option>
+      <option value="fr">French (fr)</option>
+      <option value="it">Italian (it)</option>
+      <option value="nl">Dutch (nl)</option>
+      <option value="pt">Portuguese (pt)</option>
+      <option value="pl">Polish (pl)</option>
+      <option value="he">Hebrew (he)</option>
+      <option value="hu">Hungarian (hu)</option>
+    </select>
+
+    <label for="cefr">CEFR level</label>
+    <select id="cefr">
+      <option value="A1">A1</option>
+      <option value="A2">A2</option>
+      <option value="B1">B1</option>
+      <option value="B2">B2</option>
+    </select>
+
+    <label for="domain">Domain</label>
+    <select id="domain"></select>
+
+    <label>Communicative functions</label>
+    <div class="checks" id="functions"></div>
+
+    <label for="situation">Situation prompt</label>
+    <textarea id="situation" placeholder="I am at the supermarket and want to buy apples, milk, and bread.">I am at the supermarket and want to buy apples, milk, and bread.</textarea>
+
+    <div class="row">
+      <div>
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="monologue">monologue</option>
+          <option value="narrated_interaction">narrated_interaction</option>
+          <option value="dialogue">dialogue</option>
+        </select>
+      </div>
+      <div>
+        <label for="words">Target words</label>
+        <input id="words" type="number" min="40" max="400" value="130" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>
+          <input type="checkbox" id="addFriction" checked /> auto-add friction
+        </label>
+      </div>
+      <div>
+        <label for="model">Model</label>
+        <select id="model">
+          <option value="gpt-4o-mini">gpt-4o-mini</option>
+          <option value="gpt-4o">gpt-4o</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="friction">Custom friction (optional)</label>
+    <input id="friction" placeholder="e.g. card declined" />
+
+    <div class="actions">
+      <button id="go" class="primary">Generate</button>
+    </div>
+    <div class="small" style="margin-top:8px">tip: pick a domain/function combo that fits your CEFR level. lower-level options are first.</div>
+  </section>
+
+  <section class="col result" id="result">
+    <div class="pending">Choose options and hit Generate.</div>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let META = null;
+
+    async function loadMeta() {
+      const r = await fetch("/api/meta");
+      META = await r.json();
+      refreshDomain();
+      refreshFunctions();
+    }
+
+    function currentLevel() { return $("cefr").value; }
+    function activeKeys(kind) {
+      return new Set(META.byLevel[currentLevel()][kind]);
+    }
+
+    function refreshDomain() {
+      const sel = $("domain");
+      const allowed = activeKeys("domains");
+      const prev = sel.value;
+      sel.innerHTML = "";
+      for (const d of META.domains) {
+        if (!allowed.has(d.key)) continue;
+        const opt = document.createElement("option");
+        opt.value = d.key;
+        opt.textContent = `${d.label}  · ≥${d.minLevel}`;
+        sel.appendChild(opt);
+      }
+      if ([...allowed].includes(prev)) sel.value = prev;
+    }
+
+    function refreshFunctions() {
+      const box = $("functions");
+      const allowed = activeKeys("functions");
+      box.innerHTML = "";
+      for (const f of META.functions) {
+        if (f.key === "custom") continue;
+        const div = document.createElement("label");
+        div.className = "check" + (allowed.has(f.key) ? "" : " disabled");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = f.key;
+        cb.disabled = !allowed.has(f.key);
+        const span = document.createElement("span");
+        span.textContent = f.label + (allowed.has(f.key) ? "" : ` (≥${f.minLevel})`);
+        div.appendChild(cb);
+        div.appendChild(span);
+        box.appendChild(div);
+      }
+    }
+
+    $("cefr").addEventListener("change", () => { refreshDomain(); refreshFunctions(); });
+
+    function collectInput() {
+      const functions = [...document.querySelectorAll("#functions input:checked")].map(x => x.value);
+      return {
+        language: $("language").value,
+        cefr: $("cefr").value,
+        domain: $("domain").value,
+        functions: functions.length ? functions : ["buying"],
+        situationPrompt: $("situation").value.trim(),
+        mode: $("mode").value,
+        targetWordCount: Number($("words").value) || 130,
+        addFriction: $("addFriction").checked,
+        friction: $("friction").value.trim() || undefined,
+      };
+    }
+
+    function escape(s) {
+      return String(s ?? "").replace(/[&<>]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+    }
+
+    let LAST_RESULT = null;
+
+    function formatScript(result, fmt) {
+      const lines = result.script.lines;
+      if (fmt === "target_translation") {
+        return lines.map(l => `${l.text}\n${l.translation || ""}`).join("\n\n");
+      }
+      if (fmt === "full") {
+        return lines.map((l, i) =>
+          `${i+1}. ${l.text}\n   ${l.translation || ""}\n   visual: ${l.visualHint || ""}`
+        ).join("\n\n");
+      }
+      return lines.map(l => l.text).join("\n");
+    }
+
+    function render(result) {
+      LAST_RESULT = result;
+      const r = $("result");
+      const findingsHtml = (result.quality.findings || [])
+        .map(f => `<div class="finding ${f.severity}">[${f.severity}] ${escape(f.rule)}: ${escape(f.message)}</div>`)
+        .join("");
+      const vocabHtml = result.vocabulary.map(v =>
+        `<div class="chip">${escape(v.lemma)}<span>${escape(v.gloss)}</span></div>`
+      ).join("");
+      const linesHtml = result.script.lines.map((line, i) =>
+        `<li class="line ${line.speaker === "other" ? "other" : ""}">
+          <div class="n">${i+1}</div>
+          <div>
+            <div class="text">${escape(line.text)}</div>
+            ${line.translation ? `<div class="tr">${escape(line.translation)}</div>` : ""}
+            ${line.visualHint ? `<div class="vis">visual: ${escape(line.visualHint)}</div>` : ""}
+          </div>
+        </li>`
+      ).join("");
+      r.innerHTML = `
+        <div class="scenario">
+          <div class="setting">${escape(result.scenario.setting)}</div>
+          <div class="goal">goal: ${escape(result.scenario.goal)}</div>
+          ${result.scenario.friction ? `<div class="friction">friction: ${escape(result.scenario.friction)}</div>` : ""}
+          <div class="vocab">${vocabHtml}</div>
+        </div>
+        <div class="meta-line">
+          <div><b>${result.script.wordCount}</b> words (target ${result.scenario.targetWordCount})</div>
+          <div>${result.script.lines.length} lines</div>
+          <div>model: <b>${escape(result.meta.model)}</b></div>
+          <div>revisions: ${result.meta.revisions}</div>
+          <div>${(result.meta.elapsedMs/1000).toFixed(1)}s</div>
+        </div>
+        <ul class="lines">${linesHtml}</ul>
+        <div class="quality ${result.quality.passed ? "passed" : "failed"}">
+          <h3>Quality · ${result.quality.passed ? "passed" : "failed"} · score ${result.quality.score.toFixed(2)}</h3>
+          ${findingsHtml || '<div class="finding info">No findings.</div>'}
+        </div>
+        <div class="copy-box">
+          <div class="copy-head">
+            <h3>Copy script</h3>
+            <div class="right">
+              <select id="copy-format" title="format">
+                <option value="target">target only</option>
+                <option value="target_translation">target + translation</option>
+                <option value="full">numbered + visuals</option>
+              </select>
+              <button class="copy-btn" id="copy-btn">Copy</button>
+            </div>
+          </div>
+          <textarea id="copy-text" readonly>${escape(formatScript(result, "target"))}</textarea>
+        </div>
+      `;
+
+      const ta = document.getElementById("copy-text");
+      const fmtSel = document.getElementById("copy-format");
+      const btn = document.getElementById("copy-btn");
+      fmtSel.addEventListener("change", () => {
+        ta.value = formatScript(LAST_RESULT, fmtSel.value);
+      });
+      btn.addEventListener("click", async () => {
+        const text = ta.value;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            ta.focus(); ta.select(); document.execCommand("copy");
+          }
+          const original = btn.textContent;
+          btn.textContent = "Copied!";
+          btn.classList.add("ok");
+          setTimeout(() => { btn.textContent = original; btn.classList.remove("ok"); }, 1400);
+        } catch {
+          ta.focus(); ta.select();
+        }
+      });
+    }
+
+    function renderError(msg) {
+      $("result").innerHTML = `<div class="error-box">${escape(msg)}</div>`;
+    }
+
+    $("go").addEventListener("click", async () => {
+      const btn = $("go");
+      btn.disabled = true;
+      const original = btn.textContent;
+      btn.textContent = "Generating...";
+      $("result").innerHTML = `<div class="pending">Calling model... this takes 10-30s.</div>`;
+      try {
+        const body = collectInput();
+        const model = $("model").value;
+        const r = await fetch(`/api/generate?model=${encodeURIComponent(model)}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        render(data);
+      } catch (e) {
+        renderError(e.message || String(e));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    });
+
+    loadMeta();
+  </script>
+</body>
+</html>
