@@ -10,7 +10,7 @@ if (!apiKey) {
 
 const examplePath = process.argv[2] ?? "examples/de-a1-supermarket.json";
 const input = JSON.parse(readFileSync(examplePath, "utf8"));
-const model = process.env.MODEL ?? "gpt-4o-mini";
+const model = process.env.MODEL ?? "gpt-5.5";
 
 const provider = openaiProvider({ apiKey, model });
 

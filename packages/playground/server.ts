@@ -54,7 +54,7 @@ app.get("/api/meta", (_req, res) => {
 });
 
 app.post("/api/generate", async (req, res) => {
-  const model = (req.query.model as string) ?? process.env.MODEL ?? "gpt-4o-mini";
+  const model = (req.query.model as string) ?? process.env.MODEL ?? "gpt-5.5";
   try {
     const provider = openaiProvider({ apiKey, model });
     const result = await generateScript(req.body, {
